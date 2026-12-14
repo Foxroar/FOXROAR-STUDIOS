@@ -1,0 +1,27 @@
+name: Foxroar Studios review ZIP
+on:
+  push:
+    branches:
+      - 'review/**'
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          python3 tests/check_site.py
+          node --check script.js
+          node --check listings.js
+      - run: |
+          mkdir -p "$RUNNER_TEMP/gallery"
+          cp index.html styles.css gallery.css centered.css materials.css script.js listings.js "$RUNNER_TEMP/gallery/"
+          cp -R assets "$RUNNER_TEMP/gallery/"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: foxroar-studios-${{ github.sha }}
+          path: ${{ runner.temp }}/gallery/
+          if-no-files-found: error
